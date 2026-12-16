@@ -1,12 +1,28 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 export function createWorld(container){
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc5c0);scene.fog=new THREE.Fog(0x9fc5c0,22,65);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x142544);scene.fog=new THREE.Fog(0x263e63,28,78);
  const camera=new THREE.PerspectiveCamera(58,1,.1,120);camera.position.set(0,8,13);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;container.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xe8f5ff,0x355344,2));
  const sun=new THREE.DirectionalLight(0xffe7bd,2.5);sun.position.set(-7,14,8);sun.castShadow=true;scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0xe3eee0,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+ // Moonlit sky, stars and flowing aurora
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,20),new THREE.MeshBasicMaterial({color:0xfff1c8}));
+ moon.position.set(13,17,-28);scene.add(moon);
+ const moonGlow=new THREE.PointLight(0x9edfff,95,65);moonGlow.position.copy(moon.position);scene.add(moonGlow);
+ const starPositions=[];for(let i=0;i<520;i++){starPositions.push((Math.random()-.5)*100,8+Math.random()*35,-42+Math.random()*35)}
+ const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+ const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe7f7ff,size:.16,transparent:true,opacity:.9}));
+ scene.add(stars);
+ function auroraRibbon(color,offset){const verts=[],indices=[];for(let i=0;i<=48;i++){const x=-30+i*1.25;const y=13+Math.sin(i*.22+offset)*1.8+Math.sin(i*.09)*1.1;verts.push(x,y,-31,x,y+2.8+Math.sin(i*.18)*.6,-31);if(i<48){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(m);return m}
+ const aurora1=auroraRibbon(0x63ffd0,0),aurora2=auroraRibbon(0x8e9cff,2.4);
+ // A tiny snowy village around the forest
+ function cabin(x,z,scale=1){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(2.5*scale,1.7*scale,2*scale),mat(0x76566a));base.position.y=.85*scale;g.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.95*scale,1.35*scale,4),mat(0x263b58));roof.rotation.y=Math.PI/4;roof.position.y=2.25*scale;g.add(roof);const door=new THREE.Mesh(new THREE.BoxGeometry(.48*scale,.95*scale,.08*scale),mat(0x3d2b37));door.position.set(0,.48*scale,1.04*scale);g.add(door);const winMat=new THREE.MeshBasicMaterial({color:0xffdf91});for(const wx of [-.72,.72]){const w=new THREE.Mesh(new THREE.BoxGeometry(.38*scale,.42*scale,.07*scale),winMat);w.position.set(wx,1.05*scale,1.04*scale);g.add(w)}g.position.set(x,0,z);scene.add(g)}
+ cabin(-12,-8,1.25);cabin(12,-12,1.1);cabin(-14,5,.9);
+ // Snowy archway entrance
+ const archMat=mat(0x274e53);for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,4.5,8),archMat);post.position.set(side*3,2.2,8);scene.add(post)}
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(3,.22,10,32,Math.PI),gold);arch.rotation.z=Math.PI;arch.position.set(0,4.1,8);scene.add(arch);
  const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
  const green=mat(0x1d5546),dark=mat(0x174437),snow=mat(0xf4f7f2),red=mat(0xb94b55),gold=mat(0xf2c96d),pink=mat(0xff8fb1),black=mat(0x302a2b);
  function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.22*s,.8*s,7),mat(0x76503b));trunk.position.set(x,.35*s,z);scene.add(trunk);for(let i=0;i<3;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry((1.15-i*.22)*s,1.65*s,8),green);cone.position.set(x,(1.15+i*.67)*s,z);cone.castShadow=true;scene.add(cone)}const star=new THREE.Mesh(new THREE.OctahedronGeometry(.23*s),gold);star.position.set(x,3.25*s,z);scene.add(star);for(let i=0;i<8;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075*s,8,8),i%2?gold:pink);const a=i*Math.PI/4;bulb.position.set(x+Math.cos(a)*(.65*s),(.8+(i%3)*.62)*s,z+Math.sin(a)*(.65*s));scene.add(bulb)}}
@@ -41,7 +57,7 @@ export function createWorld(container){
  hearts.forEach((h,i)=>{h.rotation.y+=dt*1.4;h.position.y=.9+Math.sin(t*2+i)*.12;if(h.visible&&player.position.distanceTo(h.position)<1.15){h.visible=false;heartCount++;window.dispatchEvent(new CustomEvent('heart-collected',{detail:{count:heartCount}}))}});
  gift.rotation.y+=dt*.45;if(!gotGift&&player.position.distanceTo(gift.position)<1.7){gotGift=true;window.dispatchEvent(new Event('gift-found'))}
  if(activeMission===2){const target=pads[obbyStep];if(target&&player.position.distanceTo(target.position)<1.25&&player.position.y>.15){obbyStep++;window.dispatchEvent(new CustomEvent('obby-checkpoint',{detail:{step:obbyStep}}));if(obbyStep>=pads.length){activeMission=0;window.dispatchEvent(new Event('obby-complete'))}}}
- const targetCam=new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+11);camera.position.lerp(targetCam,.055);camera.lookAt(player.position.x,1,player.position.z-2);renderer.render(scene,camera)}
+ aurora1.position.y=Math.sin(t*.18)*.35;aurora2.position.y=Math.cos(t*.14)*.45;stars.rotation.y=t*.003;const targetCam=new THREE.Vector3(player.position.x,player.position.y+8,player.position.z+12);camera.position.lerp(targetCam,.055);camera.lookAt(player.position.x,1,player.position.z-2);renderer.render(scene,camera)}
  tick();
  return {setMission,jumpNow,getHeartCount:()=>heartCount};
 }
