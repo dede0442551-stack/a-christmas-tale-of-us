@@ -43,3 +43,6 @@ Edit the default letter in `index.html`, or tap the letter in the ending screen 
 - Three.js is loaded from jsDelivr and the fonts are loaded from Google Fonts, so an internet connection is needed.
 - This is a starter playable 3D adventure. The characters are built from simple 3D shapes; custom character models, recorded music, personal photos and a cinematic cutscene have not been added yet.
 - No account or paid database is required.
+
+## Deployment
+Cloudflare Workers serves only the files inside `public/`, as configured in `wrangler.jsonc`.
