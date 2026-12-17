@@ -29,3 +29,17 @@ main{background:radial-gradient(ellipse at 50% -10%,#426b78 0,#172d48 42%,#08152
 #snow-layer:after{content:"·      ❄       ✧       ·      ❅       ✧      ❄";position:absolute;top:-30px;left:10%;width:100%;color:#dff8ffbb;font-size:14px;letter-spacing:36px;line-height:112px;animation:snowfall 27s linear infinite reverse}
 @media(max-width:850px){.world-area{min-height:62vh}.topbar{background:#0a1e33e8}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+
+/* Secret anniversary PIN keypad */
+.lock-card{max-width:520px}
+.pin-input-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:12px auto 18px}
+.pin-dots span{width:17px;height:17px;border:1.5px solid #ffe5ad;border-radius:50%;background:#ffffff12;box-shadow:0 0 12px #9deaff22;transition:.18s}
+.pin-dots span.filled{background:linear-gradient(135deg,#ffb8d4,#ffe6a5);border-color:#fff0c7;box-shadow:0 0 16px #ffb8d4aa;transform:scale(1.08)}
+.number-pad{width:min(270px,100%);margin:0 auto 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.number-pad button{height:48px;border:1px solid #c8edff55;border-radius:14px;background:linear-gradient(145deg,#ffffff18,#a8dfff0b);color:#fff8ed;font-size:20px;font-weight:500;box-shadow:inset 0 1px 0 #ffffff18,0 5px 14px #02081733;touch-action:manipulation;transition:transform .12s,background .12s,border-color .12s}
+.number-pad button:active{transform:scale(.94);background:#ffb8d433;border-color:#ffd6e8}
+.number-pad .pad-utility{font-size:13px;color:#ffe4b0;background:#ffe5a511}
+.lock-card .primary-btn{min-width:min(270px,100%)}
+@media(max-width:480px){.number-pad{gap:7px;width:min(255px,100%)}.number-pad button{height:45px}.pin-dots{gap:10px}.pin-dots span{width:15px;height:15px}}
