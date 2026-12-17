@@ -17,14 +17,15 @@ export function createWorld(container){
  scene.add(stars);
  function auroraRibbon(color,offset){const verts=[],indices=[];for(let i=0;i<=48;i++){const x=-30+i*1.25;const y=13+Math.sin(i*.22+offset)*1.8+Math.sin(i*.09)*1.1;verts.push(x,y,-31,x,y+2.8+Math.sin(i*.18)*.6,-31);if(i<48){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(m);return m}
  const aurora1=auroraRibbon(0x63ffd0,0),aurora2=auroraRibbon(0x8e9cff,2.4);
+ const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+ const green=mat(0x1d5546),dark=mat(0x174437),snow=mat(0xf4f7f2),red=mat(0xb94b55),gold=mat(0xf2c96d),pink=mat(0xff8fb1),black=mat(0x302a2b);
  // A tiny snowy village around the forest
  function cabin(x,z,scale=1){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(2.5*scale,1.7*scale,2*scale),mat(0x76566a));base.position.y=.85*scale;g.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.95*scale,1.35*scale,4),mat(0x263b58));roof.rotation.y=Math.PI/4;roof.position.y=2.25*scale;g.add(roof);const door=new THREE.Mesh(new THREE.BoxGeometry(.48*scale,.95*scale,.08*scale),mat(0x3d2b37));door.position.set(0,.48*scale,1.04*scale);g.add(door);const winMat=new THREE.MeshBasicMaterial({color:0xffdf91});for(const wx of [-.72,.72]){const w=new THREE.Mesh(new THREE.BoxGeometry(.38*scale,.42*scale,.07*scale),winMat);w.position.set(wx,1.05*scale,1.04*scale);g.add(w)}g.position.set(x,0,z);scene.add(g)}
  cabin(-12,-8,1.25);cabin(12,-12,1.1);cabin(-14,5,.9);
  // Snowy archway entrance
  const archMat=mat(0x274e53);for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,4.5,8),archMat);post.position.set(side*3,2.2,8);scene.add(post)}
  const arch=new THREE.Mesh(new THREE.TorusGeometry(3,.22,10,32,Math.PI),gold);arch.rotation.z=Math.PI;arch.position.set(0,4.1,8);scene.add(arch);
- const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
- const green=mat(0x1d5546),dark=mat(0x174437),snow=mat(0xf4f7f2),red=mat(0xb94b55),gold=mat(0xf2c96d),pink=mat(0xff8fb1),black=mat(0x302a2b);
+
  function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.22*s,.8*s,7),mat(0x76503b));trunk.position.set(x,.35*s,z);scene.add(trunk);for(let i=0;i<3;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry((1.15-i*.22)*s,1.65*s,8),green);cone.position.set(x,(1.15+i*.67)*s,z);cone.castShadow=true;scene.add(cone)}const star=new THREE.Mesh(new THREE.OctahedronGeometry(.23*s),gold);star.position.set(x,3.25*s,z);scene.add(star);for(let i=0;i<8;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075*s,8,8),i%2?gold:pink);const a=i*Math.PI/4;bulb.position.set(x+Math.cos(a)*(.65*s),(.8+(i%3)*.62)*s,z+Math.sin(a)*(.65*s));scene.add(bulb)}}
  for(let i=0;i<22;i++){const x=(Math.random()-.5)*34,z=(Math.random()-.5)*34;if(Math.abs(x)>4||Math.abs(z)>4)tree(x,z,.65+Math.random()*.55)}
  // Central decorated Christmas tree
